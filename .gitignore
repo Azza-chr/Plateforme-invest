@@ -34,3 +34,7 @@ build/
 .vscode/
 
 .env
+
+chatbot frontend/node_modules/
+chatbot frontend/dist/
+chatbot frontend/.angular/

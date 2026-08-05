@@ -1,0 +1,143 @@
+<div class="admin-container">
+  <h1>Statistiques du Chatbot</h1>
+
+  <div *ngIf="isLoading" class="loading">Chargement...</div>
+  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+  <div *ngIf="stats && !isLoading" class="stats-content">
+
+    <div class="cards-row">
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.totalMessages }}</span>
+        <span class="stat-label">Messages totaux</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.handledCount }}</span>
+        <span class="stat-label">Traités avec succès</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.unhandledCount }}</span>
+        <span class="stat-label">Redirigés vers un expert</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ stats.redirectionRate | number:'1.1-1' }}%</span>
+        <span class="stat-label">Taux de redirection</span>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-box">
+        <h3>Répartition par langue</h3>
+        <canvas #languageChart></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Répartition par rôle</h3>
+        <canvas #roleChart></canvas>
+      </div>
+    </div>
+
+    <!-- NOUVELLE SECTION : Messages non traités -->
+    <div class="unhandled-section">
+      <h2>Messages non traités</h2>
+
+      <div *ngIf="isLoadingMessages" class="loading">Chargement des messages...</div>
+
+      <div *ngIf="!isLoadingMessages && messagesNonTraites.length === 0" class="empty-state">
+        Aucun message non traité pour le moment. 🎉
+      </div>
+
+      <table *ngIf="!isLoadingMessages && messagesNonTraites.length > 0" class="messages-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Message utilisateur</th>
+            <th>Rôle</th>
+            <th>Langue</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let log of messagesNonTraites">
+            <tr>
+              <td>{{ log.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="message-cell">{{ log.userMessage }}</td>
+              <td>{{ log.roleUsed }}</td>
+              <td>{{ log.languageUsed }}</td>
+              <td>
+                <button
+                  *ngIf="editingLogId !== log.id"
+                  (click)="startResponding(log)"
+                  class="btn-respond">
+                  Ajouter une réponse
+                </button>
+                <button
+                  *ngIf="editingLogId === log.id"
+                  (click)="cancelResponding()"
+                  class="btn-cancel">
+                  Annuler
+                </button>
+              </td>
+            </tr>
+
+            <!-- Formulaire inline -->
+            <tr *ngIf="editingLogId === log.id" class="form-row">
+              <td colspan="5">
+                <div class="response-form">
+                  <div class="form-group">
+                    <label>Catégorie</label>
+                    <input type="text" [(ngModel)]="formData.category" placeholder="ex: fiscalite, procedures..." />
+                  </div>
+
+                  <div class="form-group">
+                    <label>Mots-clés (séparés par des virgules)</label>
+                    <input
+                      type="text"
+                      [ngModel]="formData.keywords.join(', ')"
+                      (ngModelChange)="onKeywordsInput($event)"
+                      placeholder="ex: impôt, taxe, déclaration" />
+                  </div>
+
+                  <div class="form-group">
+                    <label>Réponse en français *</label>
+                    <textarea [(ngModel)]="formData.responseFr" rows="3"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Réponse en anglais</label>
+                    <textarea [(ngModel)]="formData.responseEn" rows="3"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Réponse en arabe</label>
+                    <textarea [(ngModel)]="formData.responseAr" rows="3"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Rôle spécifique</label>
+                    <input type="text" [(ngModel)]="formData.roleSpecific" />
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" [(ngModel)]="formData.requiresExpert" />
+                      Nécessite un expert
+                    </label>
+                  </div>
+
+                  <div *ngIf="submitError" class="error">{{ submitError }}</div>
+
+                  <div class="form-actions">
+                    <button (click)="submitResponse()" [disabled]="isSubmitting" class="btn-submit">
+                      {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer la réponse' }}
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
