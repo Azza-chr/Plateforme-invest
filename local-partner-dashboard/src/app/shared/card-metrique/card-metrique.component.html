@@ -1,0 +1,10 @@
+<div class="stat-card" [class]="classeCouleur">
+  <div class="stat-icon"><i class="bi" [class]="icone"></i></div>
+  <div class="stat-info">
+    <span class="stat-value">{{ valeurAffichee }}</span>
+    <span class="stat-label">{{ titre }}</span>
+  </div>
+  @if (trendText) {
+    <div class="stat-trend" [class]="trendClass">{{ trendText }}</div>
+  }
+</div>

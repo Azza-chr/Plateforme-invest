@@ -1,0 +1,168 @@
+<!-- =============================================================
+   DASHBOARD PRINCIPAL
+   - 4 cartes statistiques
+   - Tableau des annonces avec statuts colorés
+   - Actions rapides
+============================================================= -->
+
+<!-- Toast notification -->
+@if (toastMessage) {
+ <div class="toast-container">
+  <div class="toast toast-{{ toastType }}">
+   <i class="bi {{ toastType === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle' }}"></i>
+   {{ toastMessage }}
+  </div>
+ </div>
+}
+
+<!-- En-tête de page -->
+<div class="page-header">
+ <div class="header-top">
+  <div>
+   <h1 class="page-title">Tableau de Bord</h1>
+   <p class="page-subtitle">Bienvenue ! Voici un aperçu de votre activité sur Tunisia Invest.</p>
+  </div>
+  <a routerLink="/annonces" [queryParams]="{ new: 'true' }" class="btn btn-primary">
+   <i class="bi bi-plus-lg"></i> Nouvelle Annonce
+  </a>
+ </div>
+</div>
+
+<!-- Contenu -->
+<div class="page-content">
+
+  <!-- Cartes statistiques -->
+  <div class="stats-grid">
+    <app-card-metrique 
+      titre="Annonces Actives" 
+      [valeur]="stats.annoncesActives" 
+      icone="bi-megaphone" 
+      classeCouleur="stat-card--green"
+      trendText="Publiées"
+      trendClass="trend-up">
+    </app-card-metrique>
+
+    <app-card-metrique 
+      titre="En Attente de Validation" 
+      [valeur]="stats.annoncesEnAttente" 
+      icone="bi-hourglass-split" 
+      classeCouleur="stat-card--orange"
+      trendText="En cours"
+      trendClass="trend-neutral">
+    </app-card-metrique>
+
+    <app-card-metrique 
+      titre="Leads ce Mois" 
+      [valeur]="stats.leadsduMois" 
+      icone="bi-people" 
+      classeCouleur="stat-card--blue"
+      trendText="Ce mois"
+      trendClass="trend-up">
+    </app-card-metrique>
+
+    <app-card-metrique 
+      titre="Vues Totales" 
+      [valeur]="stats.vuesTotales" 
+      icone="bi-eye" 
+      classeCouleur="stat-card--purple"
+      trendText="Toutes annonces"
+      trendClass="trend-up">
+    </app-card-metrique>
+  </div>
+
+ <!-- Tableau des annonces -->
+ <div class="card">
+  <div class="card-header">
+   <h2 class="card-title">Mes Annonces</h2>
+   <a routerLink="/annonces" class="btn btn-secondary btn-sm">Voir tout</a>
+  </div>
+
+  <div class="table-container">
+   <table>
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Titre</th>
+      <th>Type</th>
+      <th>Secteur</th>
+      <th>Statut</th>
+      <th>Vues</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody>
+     @for (annonce of annonces; track annonce.id) {
+      <tr>
+       <td class="text-muted">{{ annonce.dateCreation | date:'dd/MM/yyyy' }}</td>
+       <td class="annonce-titre">{{ annonce.titre }}</td>
+       <td>
+        <span class="type-badge type-{{ annonce.type }}">
+         {{ getTypeLabel(annonce.type) }}
+        </span>
+       </td>
+       <td class="text-muted">{{ annonce.secteur }}</td>
+       <td>
+        <span class="badge badge-{{ annonce.statut }}">
+         {{ getStatutLabel(annonce.statut) }}
+        </span>
+       </td>
+       <td class="text-muted">{{ annonce.vues }}</td>
+       <td>
+        <div class="action-buttons">
+         <!-- Voir (toujours disponible) -->
+         <a [routerLink]="['/annonces', annonce.id]" class="btn btn-secondary btn-sm">
+          <i class="bi bi-eye"></i> Voir
+         </a>
+
+         @if (annonce.statut === 'brouillon') {
+          <a [routerLink]="['/annonces']" [queryParams]="{ edit: annonce.id }" class="btn btn-secondary btn-sm">
+           <i class="bi bi-pencil"></i> Modifier
+          </a>
+          <button type="button" class="btn btn-primary btn-sm" (click)="soumettre(annonce, $event)">
+           <i class="bi bi-send"></i> Soumettre
+          </button>
+         }
+         @if (annonce.statut === 'en_attente') {
+           <span class="btn btn-status-pending btn-sm">
+            <i class="bi bi-hourglass-split"></i> En validation
+           </span>
+           <button type="button" class="btn btn-success-soft btn-sm" (click)="simulerValidation(annonce, true, $event)">
+            <i class="bi bi-check-lg"></i> Approuver
+           </button>
+           <button type="button" class="btn btn-danger-soft btn-sm" (click)="simulerValidation(annonce, false, $event)">
+            <i class="bi bi-x-lg"></i> Rejeter
+           </button>
+          }
+         @if (annonce.statut === 'publiee') {
+          <a [routerLink]="['/annonces']" [queryParams]="{ edit: annonce.id }" class="btn btn-secondary btn-sm">
+           <i class="bi bi-pencil"></i> Modifier
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="archiver(annonce, $event)">
+           <i class="bi bi-archive"></i> Archiver
+          </button>
+         }
+         @if (annonce.statut === 'rejetee') {
+          <a [routerLink]="['/annonces', annonce.id]" [queryParams]="{ motif: true }" class="btn btn-danger btn-sm">
+           <i class="bi bi-exclamation-circle"></i> Motif
+          </a>
+          <button class="btn btn-secondary btn-sm" (click)="archiver(annonce, $event)">
+           <i class="bi bi-archive"></i> Archiver
+          </button>
+         }
+         @if (annonce.statut === 'archivee') {
+          <span class="badge-info-text">
+           <i class="bi bi-archive"></i> Archivée
+          </span>
+         }
+        </div>
+       </td>
+      </tr>
+     }
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+</div>
+
+

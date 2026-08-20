@@ -1,0 +1,191 @@
+<div class="page-header">
+ <div class="header-top">
+  <div>
+   <h1 class="page-title">Statistiques de Visibilité</h1>
+   <p class="page-subtitle">Analyse approfondie de la performance de vos opportunités sur Tunisia Invest</p>
+  </div>
+ </div>
+</div>
+
+<div class="page-content">
+
+ <!-- =========================================================================
+      1. Graphique des vues par annonce sur les 30 derniers jours
+      ========================================================================= -->
+ <div class="card mb-4" style="margin-bottom: 2rem;">
+  <div class="card-header">
+   <h2 class="card-title"><i class="bi bi-bar-chart-line-fill"></i> Graphique des vues par annonce sur les 30 derniers jours</h2>
+   <p class="card-subtitle">Répartition des visites et évolution quotidienne</p>
+  </div>
+  <div class="charts-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.5rem;">
+   <!-- Barres des vues par annonce -->
+   <div class="annonce-views-list" style="padding: 0;">
+    @for (annonce of annonces; track annonce.id) {
+     <div class="view-row">
+      <div class="view-annonce-info">
+       <span class="view-annonce-title" [title]="annonce.titre">{{ annonce.titre }}</span>
+       <span class="view-annonce-badge type-{{ annonce.type }}">{{ annonce.type }}</span>
+      </div>
+      <div class="view-bar-wrapper">
+       <div class="view-bar-container">
+        <div class="view-bar" [style.width.%]="(annonce.vues / maxVues) * 100"></div>
+       </div>
+       <span class="view-count-text"><strong>{{ annonce.vues }}</strong> vues</span>
+      </div>
+     </div>
+    }
+    @if (annonces.length === 0) {
+     <div class="empty-state">
+      <i class="bi bi-inbox"></i>
+      <p>Aucune annonce pour le moment</p>
+     </div>
+    }
+   </div>
+   <!-- Courbe des vues 30 jours -->
+   <div class="chart-container" style="min-height: 250px;">
+    <app-graphique-visibilite [data]="stats.vues30Jours"></app-graphique-visibilite>
+   </div>
+  </div>
+ </div>
+
+ <!-- =========================================================================
+      2. Annonce la plus vue ce mois & 3. Taux de conversion
+      ========================================================================= -->
+ <div class="kpi-grid" style="margin-bottom: 2rem;">
+  <!-- 2. Annonce la plus vue ce mois -->
+  <div class="kpi-card kpi-card--purple" style="grid-column: span 2;">
+   <div class="kpi-header-row">
+    <span class="kpi-label">Annonce la plus vue ce mois</span>
+    <div class="kpi-icon"><i class="bi bi-trophy-fill"></i></div>
+   </div>
+   <div class="kpi-value-small" style="font-size: 1.5rem; margin-top: 10px;" [title]="annonceLaPlusVue?.titre || 'Aucune'">
+    {{ annonceLaPlusVue ? (annonceLaPlusVue.titre | slice:0:45) + (annonceLaPlusVue.titre.length > 45 ? '...' : '') : 'Aucune' }}
+   </div>
+   <div class="kpi-trend trend-neutral" style="margin-top: 15px; font-size: 1.1rem;">
+    <i class="bi bi-eye-fill" style="color: var(--primary-color);"></i> <strong>{{ annonceLaPlusVue?.vues || 0 }} vues cumulées</strong>
+   </div>
+  </div>
+
+  <!-- 3. Taux de conversion : vues → leads -->
+  <div class="kpi-card kpi-card--orange" [class.kpi-warning]="stats.tauxConversion < 5" style="grid-column: span 2;">
+   <div class="kpi-header-row">
+    <span class="kpi-label">Taux de conversion : vues → leads</span>
+    <div class="kpi-icon"><i class="bi bi-calculator"></i></div>
+   </div>
+   <div class="kpi-value" style="font-size: 2.5rem;">{{ stats.tauxConversion }}%</div>
+   <div class="kpi-trend" [class.trend-down]="stats.tauxConversion < 5" [class.trend-up]="stats.tauxConversion >= 5">
+    <i class="bi" [class.bi-exclamation-circle]="stats.tauxConversion < 5" [class.bi-check-circle]="stats.tauxConversion >= 5"></i>
+    % d'investisseurs ayant manifesté de l'intérêt
+   </div>
+  </div>
+ </div>
+
+ <!-- =========================================================================
+      4. Conseils d'optimisation
+      ========================================================================= -->
+ @if (stats.tauxConversion < 5) {
+  <div class="alert-conseil mb-4">
+   <div class="alert-header">
+    <div class="alert-icon"><i class="bi bi-lightbulb-fill" style="color: #f59e0b;"></i></div>
+    <div class="alert-title-wrapper">
+     <span class="alert-badge">Conseils d'optimisation</span>
+     <h3>Votre taux de conversion globale est faible ({{ stats.tauxConversion }}%)</h3>
+    </div>
+   </div>
+   <div class="alert-body">
+    <p>Un taux de conversion inférieur à 5% indique que vos annonces génèrent des visites mais ne convainquent pas assez d'investisseurs à prendre contact. Voici comment l'optimiser :</p>
+    <div class="conseils-grid">
+     <div class="conseil-item">
+      <div class="conseil-number">1</div>
+      <div class="conseil-content">
+       <strong>Données financières précises</strong>
+       <p>Pour les annonces d'investissement, renseignez un ROI réaliste et détaillez le montant recherché. Le manque de clarté rebute les investisseurs.</p>
+      </div>
+     </div>
+     <div class="conseil-item">
+      <div class="conseil-number">2</div>
+      <div class="conseil-content">
+       <strong>Ajoutez des documents joints</strong>
+       <p>Téléchargez des pièces jointes de qualité (executive summary, business plan, photos réelles du terrain ou du projet) pour renforcer votre crédibilité.</p>
+      </div>
+     </div>
+     <div class="conseil-item">
+      <div class="conseil-number">3</div>
+      <div class="conseil-content">
+       <strong>Descriptions percutantes</strong>
+       <p>Structurez votre texte avec des puces, expliquez les atouts géographiques (ex: proximité d'un aéroport ou autoroute) et spécifiez clairement ce que vous attendez du partenaire.</p>
+      </div>
+     </div>
+     <div class="conseil-item">
+      <div class="conseil-number">4</div>
+      <div class="conseil-content">
+       <strong>Boostez l'annonce</strong>
+       <p>Utilisez nos services de visibilité pour mettre en avant vos opportunités et apparaître en tête de liste auprès des investisseurs qualifiés.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ } @else {
+  <div class="alert-conseil mb-4" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
+   <div class="alert-header">
+    <div class="alert-icon"><i class="bi bi-check-circle-fill" style="color: #10b981;"></i></div>
+    <div class="alert-title-wrapper">
+     <span class="alert-badge" style="background-color: #10b981;">Félicitations</span>
+     <h3 style="color: #047857;">Excellent taux de conversion ({{ stats.tauxConversion }}%)</h3>
+    </div>
+   </div>
+   <div class="alert-body">
+    <p style="color: #065f46;">Vos annonces sont performantes et convainquent les investisseurs. Continuez sur cette lancée en maintenant vos informations à jour.</p>
+   </div>
+  </div>
+ }
+
+ <!-- Classement Leads par Annonce (Tableau) -->
+ <div class="card">
+  <div class="card-header">
+   <h2 class="card-title"><i class="bi bi-trophy"></i> Taux d'intérêt par annonce</h2>
+   <p class="card-subtitle">Classement des annonces selon le nombre de leads qualifiés générés</p>
+  </div>
+  <div class="table-container">
+   <table>
+    <thead>
+     <tr>
+      <th style="width: 80px;">Rang</th>
+      <th>Annonce</th>
+      <th>Vues cumulées</th>
+      <th>Leads générés</th>
+      <th>Taux d'intérêt (Conversion)</th>
+     </tr>
+    </thead>
+    <tbody>
+     @for (item of stats.leadsParAnnonce; track item.annonceId; let i = $index) {
+      <tr>
+       <td>
+        <span class="rank-badge" [class.rank-1]="i === 0" [class.rank-2]="i === 1" [class.rank-3]="i === 2">
+         {{ i + 1 }}
+        </span>
+       </td>
+       <td class="annonce-titre">{{ item.annonceTitre }}</td>
+       <td class="text-muted">
+        {{ getAnnonceVues(item.annonceId) }} vues
+       </td>
+       <td>
+        <strong>{{ item.nombreLeads }}</strong> leads
+       </td>
+       <td>
+        <span class="badge" [class.badge-success]="((item.nombreLeads / getAnnonceVues(item.annonceId, true)) * 100) >= 5" [class.badge-warning]="((item.nombreLeads / getAnnonceVues(item.annonceId, true)) * 100) < 5">
+         {{ ((item.nombreLeads / getAnnonceVues(item.annonceId, true)) * 100) | number:'1.1-1' }}%
+        </span>
+       </td>
+      </tr>
+     }
+     @if (stats.leadsParAnnonce.length === 0) {
+      <tr><td colspan="5" class="empty-state">Aucun lead généré pour le moment.</td></tr>
+     }
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+</div>

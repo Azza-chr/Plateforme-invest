@@ -1,0 +1,193 @@
+<!-- Page Détail Annonce — routée depuis /annonces/:id -->
+
+<!-- En-tête avec fil d'Ariane -->
+<div class="page-header">
+  <div class="breadcrumb-bar">
+    <a routerLink="/dashboard" class="breadcrumb-link"><i class="bi bi-house"></i> Tableau de bord</a>
+    <span class="breadcrumb-sep"><i class="bi bi-chevron-right"></i></span>
+    <a routerLink="/annonces" class="breadcrumb-link"><i class="bi bi-megaphone"></i> Mes Annonces</a>
+    <span class="breadcrumb-sep"><i class="bi bi-chevron-right"></i></span>
+    <span class="breadcrumb-current">{{ annonce?.titre || 'Détail' }}</span>
+  </div>
+  <div class="header-top">
+    <div>
+      <h1 class="page-title">
+        @if (showMotif) {
+          <i class="bi bi-exclamation-triangle-fill text-danger"></i> Motif de Rejet
+        } @else {
+          <i class="bi bi-file-text-fill"></i> Détail de l'annonce
+        }
+      </h1>
+      <p class="page-subtitle">Données chargées depuis le backend (ID: {{ annonce?.id }})</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-content">
+
+  <!-- État de chargement -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Chargement depuis le backend...</p>
+    </div>
+  }
+
+  <!-- Erreur -->
+  @if (!loading && error) {
+    <div class="error-card">
+      <i class="bi bi-exclamation-circle"></i>
+      <h3>Erreur de chargement</h3>
+      <p>{{ error }}</p>
+      <a routerLink="/annonces" class="btn btn-primary">Retour aux annonces</a>
+    </div>
+  }
+
+  <!-- Contenu chargé -->
+  @if (!loading && annonce) {
+
+    <!-- Alerte motif de rejet (si ?motif=true) -->
+    @if (showMotif && annonce.statut === 'rejetee') {
+      <div class="motif-banner">
+        <div class="motif-banner-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="motif-banner-content">
+          <h3>Cette annonce a été rejetée</h3>
+          <p>{{ annonce.motifRejet }}</p>
+          <small>Veuillez corriger ces points et re-soumettre votre annonce.</small>
+        </div>
+        <a [routerLink]="['/annonces']" [queryParams]="{ edit: annonce.id }" class="btn btn-warning btn-sm">
+          <i class="bi bi-pencil"></i> Corriger l'annonce
+        </a>
+      </div>
+    }
+
+    <!-- En-tête de l'annonce -->
+    <div class="card annonce-header-card">
+      <div class="annonce-header">
+        <div class="annonce-type-icon type-icon-{{ annonce.type }}">
+          <i class="bi {{ getTypeIcon(annonce.type) }}"></i>
+        </div>
+        <div class="annonce-header-info">
+          <h2 class="annonce-titre">{{ annonce.titre }}</h2>
+          <div class="annonce-meta-chips">
+            <span class="chip chip-type type-{{ annonce.type }}">{{ getTypeLabel(annonce.type) }}</span>
+            <span class="chip"><i class="bi bi-briefcase"></i> {{ annonce.secteur }}</span>
+            <span class="chip"><i class="bi bi-geo-alt"></i> {{ annonce.region }}</span>
+            <span class="chip"><i class="bi bi-calendar3"></i> {{ annonce.dateCreation | date:'dd/MM/yyyy' }}</span>
+            <span class="chip"><i class="bi bi-eye"></i> {{ annonce.vues }} vues</span>
+          </div>
+        </div>
+        <span class="badge badge-{{ annonce.statut }}">{{ getStatutLabel(annonce.statut) }}</span>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+
+      <!-- Description -->
+      <div class="card detail-section">
+        <h3 class="section-title"><i class="bi bi-file-text"></i> Description</h3>
+        <p class="description-text">{{ annonce.description }}</p>
+      </div>
+
+      <!-- Détails spécifiques au type -->
+      @if (annonce.type === 'investissement') {
+        <div class="card detail-section">
+          <h3 class="section-title"><i class="bi bi-graph-up-arrow"></i> Informations Financières</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Montant recherché</span>
+              <span class="info-value highlight">{{ annonce.montantRecherche | number:'1.0-0' }} TND</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">ROI estimé</span>
+              <span class="info-value highlight">{{ annonce.roiEstime }}%</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Durée du projet</span>
+              <span class="info-value">{{ annonce.dureeProjet }} mois</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (annonce.type === 'collaboration') {
+        <div class="card detail-section">
+          <h3 class="section-title"><i class="bi bi-people-fill"></i> Détails Collaboration</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Type de collaboration</span>
+              <span class="info-value">{{ annonce.typeCollaboration }}</span>
+            </div>
+            <div class="info-item full-width">
+              <span class="info-label">Profil du partenaire recherché</span>
+              <span class="info-value">{{ annonce.profilRecherche }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (annonce.type === 'tourisme') {
+        <div class="card detail-section">
+          <h3 class="section-title"><i class="bi bi-geo-alt-fill"></i> Détails Tourisme</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Type de projet</span>
+              <span class="info-value">{{ annonce.typeProjetTouristique }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Capacité d'accueil</span>
+              <span class="info-value">{{ annonce.capaciteAccueil }} personnes</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Contact -->
+      <div class="card detail-section">
+        <h3 class="section-title"><i class="bi bi-envelope"></i> Contact</h3>
+        <p class="contact-email"><a href="mailto:{{ annonce.contact }}">{{ annonce.contact }}</a></p>
+      </div>
+
+      <!-- Pièces jointes -->
+      <div class="card detail-section">
+        <h3 class="section-title"><i class="bi bi-paperclip"></i> Pièces jointes ({{ piecesJointes.length }})</h3>
+        @if (piecesJointes.length === 0) {
+          <p style="color: #9ca3af; font-style: italic;">Aucune pièce jointe pour cette annonce.</p>
+        } @else {
+          <div class="pj-list">
+            @for (pj of piecesJointes; track pj.id) {
+              <div class="pj-item">
+                <div class="pj-icon">
+                  <i class="bi {{ getFileIcon(pj.typeFichier) }}"></i>
+                </div>
+                <div class="pj-info">
+                  <span class="pj-name">{{ pj.nomFichier }}</span>
+                  <span class="pj-meta">{{ formatTaille(pj.taille) }} · {{ pj.dateUpload | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="pj-actions">
+                  <a [href]="getDownloadUrl(pj.id)" target="_blank" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-eye"></i> Ouvrir
+                  </a>
+                  <a [href]="getDownloadUrl(pj.id)" download class="btn btn-secondary btn-sm">
+                    <i class="bi bi-download"></i>
+                  </a>
+                  <button class="btn btn-danger btn-sm" (click)="supprimerFichier(pj.id)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- Actions -->
+    <div class="detail-actions">
+      <a routerLink="/annonces" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour à la liste
+      </a>
+    </div>
+  }
+</div>

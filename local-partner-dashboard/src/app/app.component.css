@@ -1,0 +1,17 @@
+/* =============================================================
+   APP COMPONENT — Layout principal
+   Structure : Sidebar (fixe, 260px) + Main content (flexible)
+============================================================= */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  margin-left: 260px; /* Exactement la largeur de la sidebar */
+  flex: 1;
+  background-color: #f0f2f5;
+  min-height: 100vh;
+  overflow-y: auto;
+}

@@ -1,0 +1,56 @@
+<div class="modal-overlay" (click)="onRetour()">
+  <div class="modal-content preview-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2><i class="bi bi-eye"></i> Aperçu de votre annonce</h2>
+      <button class="btn-close" (click)="onRetour()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="annonce-preview-card">
+        <div class="preview-type-badge type-{{ annonce.type }}">{{ getTypeLabel(annonce.type) }}</div>
+        <h3 class="preview-titre">{{ annonce.titre }}</h3>
+        <div class="preview-meta">
+          <span><i class="bi bi-geo-alt"></i> {{ annonce.region }}</span>
+          <span><i class="bi bi-briefcase"></i> {{ annonce.secteur }}</span>
+        </div>
+        <div class="preview-desc">
+          <h4>Description</h4>
+          <p>{{ annonce.description }}</p>
+        </div>
+
+        <!-- Spécifique -->
+        @if (annonce.type === 'investissement') {
+          <div class="preview-specific">
+            <p><strong>Montant recherché :</strong> {{ annonce.montantRecherche }} TND</p>
+            <p><strong>ROI estimé :</strong> {{ annonce.roiEstime }}%</p>
+            <p><strong>Durée :</strong> {{ annonce.dureeProjet }} mois</p>
+          </div>
+        }
+        @if (annonce.type === 'collaboration') {
+          <div class="preview-specific">
+            <p><strong>Type collab. :</strong> {{ annonce.typeCollaboration }}</p>
+            <p><strong>Profil recherché :</strong> {{ annonce.profilRecherche }}</p>
+          </div>
+        }
+        @if (annonce.type === 'tourisme') {
+          <div class="preview-specific">
+            <p><strong>Type projet :</strong> {{ annonce.typeProjetTouristique }}</p>
+            <p><strong>Capacité :</strong> {{ annonce.capaciteAccueil }} pers.</p>
+          </div>
+        }
+        <div class="preview-contact">
+          <strong>Contact :</strong> {{ annonce.contact }}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="onRetour()">
+        <i class="bi bi-arrow-left"></i> Retour
+      </button>
+      @if (peutSoumettre()) {
+        <button type="button" class="btn btn-primary" (click)="onSoumettre()">
+          <i class="bi bi-send"></i> Soumettre cette annonce
+        </button>
+      }
+    </div>
+  </div>
+</div>

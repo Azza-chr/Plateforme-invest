@@ -1,0 +1,308 @@
+<!--
+   SECTION 2 — Gestion des Annonces (Conforme CDC)
+   Formulaire complet adaptatif + Aperçu + Pièces jointes
+ -->
+
+<div class="page-header">
+ <div class="header-top">
+  <div>
+   <h1 class="page-title">Mes Annonces</h1>
+   <p class="page-subtitle">Gérez vos opportunités publiées sur Tunisia Invest</p>
+  </div>
+  <button class="btn btn-primary" (click)="ouvrirNouveauFormulaire()">
+   <i class="bi bi-plus-lg"></i> Nouvelle Annonce
+  </button>
+ </div>
+</div>
+
+<div class="page-content">
+
+ <!-- Formulaire de création / modification -->
+ @if (showForm) {
+  <div class="card form-card">
+   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;">
+    <h2 class="card-title" style="margin: 0;">
+     @if (editMode) {
+      <i class="bi bi-pencil-square"></i> Modifier l'annonce
+     } @else {
+      <i class="bi bi-file-earmark-plus"></i> Créer une annonce
+     }
+    </h2>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="fermerFormulaire()">
+     <i class="bi bi-arrow-left"></i> Retour au tableau
+    </button>
+   </div>
+
+   <form [formGroup]="annonceForm" (ngSubmit)="onSubmit()">
+
+    <!-- Champs communs -->
+    <div class="form-grid">
+     <div class="form-group full-width" [class.has-error]="isInvalid('titre')">
+      <label for="titre">Titre de l'annonce <span class="required">*</span></label>
+      <input id="titre" formControlName="titre" placeholder="Ex: Projet hôtelier 5 étoiles - Djerba">
+      @if (hasError('titre', 'required')) {
+       <span class="field-error"><i class="bi bi-exclamation-circle"></i> Le titre est obligatoire</span>
+      }
+     </div>
+
+     <div class="form-group full-width">
+      <label for="description">Description détaillée</label>
+      <textarea id="description" formControlName="description" rows="4"
+       placeholder="Décrivez votre opportunité en détail..."></textarea>
+     </div>
+
+     <div class="form-group" [class.has-error]="isInvalid('type')">
+      <label for="type">Type d'annonce <span class="required">*</span></label>
+      <select id="type" formControlName="type">
+       <option value="" disabled selected hidden>-- Choisir un type --</option>
+       <option value="investissement">Investissement</option>
+       <option value="collaboration">Collaboration</option>
+       <option value="tourisme">Tourisme</option>
+      </select>
+      @if (hasError('type', 'required')) {
+       <span class="field-error"><i class="bi bi-exclamation-circle"></i> Veuillez choisir un type</span>
+      }
+     </div>
+
+     <div class="form-group">
+      <label for="secteur">Secteur d'activité</label>
+      <input id="secteur" formControlName="secteur" placeholder="Ex: Tourisme & Hôtellerie">
+     </div>
+
+     <div class="form-group">
+      <label for="region">Région</label>
+      <input id="region" formControlName="region" placeholder="Ex: Médenine (Djerba)">
+     </div>
+
+     <div class="form-group" [class.has-error]="isInvalid('contact')">
+      <label for="contact">Email de contact <span class="required">*</span></label>
+      <input id="contact" formControlName="contact" type="email" placeholder="contact@exemple.tn">
+      @if (hasError('contact', 'required')) {
+       <span class="field-error"><i class="bi bi-exclamation-circle"></i> L'email est obligatoire</span>
+      }
+      @if (hasError('contact', 'pattern')) {
+       <span class="field-error"><i class="bi bi-exclamation-circle"></i> Adresse e-mail invalide (ex: nom&#64;domaine.tn)</span>
+      }
+     </div>
+
+     <!-- Pièces jointes (CDC 3) -->
+     <div class="form-group full-width">
+      <label for="pieces">Pièces jointes (PDF, images — max 5 Mo chacune)</label>
+      <input #fileInput id="pieces" type="file" multiple accept=".pdf,image/*"
+             (change)="onFileChange($event)"
+             style="padding: 8px; border: 1px solid #d1d5db; border-radius: 10px; background:#fafafa; cursor:pointer;">
+      @if (selectedFiles && selectedFiles.length > 0) {
+       <span style="font-size: 13px; color: #059669; margin-top: 6px;">
+        <i class="bi bi-check-circle-fill"></i>
+        {{ selectedFiles.length }} fichier(s) sélectionné(s) :
+        <strong>{{ selectedFiles[0].name }}{{ selectedFiles.length > 1 ? ' + ' + (selectedFiles.length - 1) + ' autre(s)' : '' }}</strong>
+       </span>
+      }
+
+      <!-- Liste des fichiers existants (en mode édition) -->
+      @if (editMode && existingFiles.length > 0) {
+       <div class="existing-files-box" style="margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <span style="font-size: 12px; font-weight: bold; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">Fichiers déjà en ligne :</span>
+        <div class="existing-files-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+         @for (file of existingFiles; track file.id) {
+          <div class="existing-file-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: white; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px;">
+           <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+            <i class="bi {{ getFileIcon(file.typeFichier) }}" style="color: #0d6efd; font-size: 16px; flex-shrink:0;"></i>
+            <span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color:#334155;">{{ file.nomFichier }}</span>
+            <span style="color: #94a3b8; font-size: 11px; flex-shrink:0;">({{ formatTaille(file.taille) }})</span>
+           </div>
+           <button type="button" class="btn btn-danger btn-xs" style="padding: 2px 6px; font-size: 11px; border-radius:4px; height:auto; line-height:1.2;" (click)="supprimerFichierExistante(file.id, $event)">
+            <i class="bi bi-trash"></i> Supprimer
+           </button>
+          </div>
+         }
+        </div>
+       </div>
+      }
+     </div>
+    </div>
+
+    <!-- Champs adaptatifs selon le TYPE -->
+
+    <!-- INVESTISSEMENT -->
+    @if (typeActuel === 'investissement') {
+     <div class="adaptive-section adaptive-investissement">
+      <h3><i class="bi bi-graph-up-arrow"></i> Détails Investissement</h3>
+      <div class="form-grid">
+       <div class="form-group">
+        <label for="montant">Montant recherché (TND)</label>
+        <input id="montant" formControlName="montantRecherche" type="number" placeholder="5000000">
+       </div>
+       <div class="form-group">
+        <label for="roi">ROI estimé (%)</label>
+        <input id="roi" formControlName="roiEstime" type="number" placeholder="18">
+       </div>
+       <div class="form-group">
+        <label for="duree">Durée du projet (mois)</label>
+        <input id="duree" formControlName="dureeProjet" type="number" placeholder="36">
+       </div>
+      </div>
+     </div>
+    }
+
+    <!-- COLLABORATION -->
+    @if (typeActuel === 'collaboration') {
+     <div class="adaptive-section adaptive-collaboration">
+      <h3><i class="bi bi-people-fill"></i> Détails Collaboration</h3>
+      <div class="form-grid">
+       <div class="form-group">
+        <label for="typeCollab">Type de collaboration</label>
+        <input id="typeCollab" formControlName="typeCollaboration" placeholder="Ex: Joint-venture, Sous-traitance">
+       </div>
+       <div class="form-group full-width">
+        <label for="profil">Profil du partenaire recherché</label>
+        <textarea id="profil" formControlName="profilRecherche" rows="3"
+         placeholder="Décrivez le profil idéal du partenaire..."></textarea>
+       </div>
+      </div>
+     </div>
+    }
+
+    <!-- TOURISME -->
+    @if (typeActuel === 'tourisme') {
+     <div class="adaptive-section adaptive-tourisme">
+      <h3><i class="bi bi-geo-alt-fill"></i> Détails Tourisme</h3>
+      <div class="form-grid">
+       <div class="form-group">
+        <label for="typeProjet">Type de projet touristique</label>
+        <input id="typeProjet" formControlName="typeProjetTouristique" placeholder="Ex: Hôtel, Éco-tourisme">
+       </div>
+       <div class="form-group">
+        <label for="capacite">Capacité d'accueil</label>
+        <input id="capacite" formControlName="capaciteAccueil" type="number" placeholder="30">
+       </div>
+      </div>
+     </div>
+    }
+
+    <!-- Boutons d'action (CDC 3: Sauvegarder en brouillon / Soumettre / Aperçu) -->
+    <div class="form-actions">
+     <button type="button" class="btn btn-secondary" (click)="fermerFormulaire()">
+      <i class="bi bi-arrow-left"></i> Annuler / Retour
+     </button>
+     <button type="button" class="btn btn-secondary" [disabled]="annonceForm.invalid" (click)="afficherApercu()">
+      <i class="bi bi-eye"></i> Aperçu public
+     </button>
+     <button type="button" class="btn btn-primary btn-outline-draft" [disabled]="annonceForm.invalid" (click)="onSubmit(false)">
+      <i class="bi bi-floppy"></i>
+      @if (editMode) { Enregistrer } @else { Sauvegarder en brouillon }
+     </button>
+     @if (!editMode) {
+      <button type="button" class="btn btn-success" [disabled]="annonceForm.invalid" (click)="onSubmit(true)">
+       <i class="bi bi-send"></i> Soumettre pour validation
+      </button>
+     }
+    </div>
+   </form>
+  </div>
+ }
+
+ <!-- Filtres par statut -->
+ <div class="filters">
+  <button class="filter-btn" [class.active]="filtreActuel === 'tous'" (click)="filtrer('tous')">Tous</button>
+  <button class="filter-btn" [class.active]="filtreActuel === 'brouillon'" (click)="filtrer('brouillon')"><i class="bi bi-file-earmark-text"></i> Brouillons</button>
+  <button class="filter-btn" [class.active]="filtreActuel === 'en_attente'" (click)="filtrer('en_attente')"><i class="bi bi-hourglass-split"></i> En attente</button>
+  <button class="filter-btn" [class.active]="filtreActuel === 'publiee'" (click)="filtrer('publiee')"><i class="bi bi-check-circle"></i> Publiées</button>
+  <button class="filter-btn" [class.active]="filtreActuel === 'rejetee'" (click)="filtrer('rejetee')"><i class="bi bi-x-circle"></i> Rejetées</button>
+  <button class="filter-btn" [class.active]="filtreActuel === 'archivee'" (click)="filtrer('archivee')"><i class="bi bi-archive"></i> Archivées</button>
+ </div>
+
+ <!-- Tableau des annonces -->
+ <div class="card">
+  <div class="table-container">
+   <table>
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Titre</th>
+      <th>Type</th>
+      <th>Secteur</th>
+      <th>Statut</th>
+      <th>Vues</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody>
+     @for (annonce of filteredAnnonces; track annonce.id) {
+      <tr>
+       <td class="text-muted">{{ annonce.dateCreation | date:'dd/MM/yyyy' }}</td>
+       <td class="annonce-titre">{{ annonce.titre }}</td>
+       <td><span class="type-badge type-{{ annonce.type }}">{{ getTypeLabel(annonce.type) }}</span></td>
+       <td class="text-muted">{{ annonce.secteur }}</td>
+       <td><span class="badge badge-{{ annonce.statut }}">{{ getStatutLabel(annonce.statut) }}</span></td>
+       <td class="text-muted">{{ annonce.vues }}</td>
+       <td>
+        <div class="action-buttons">
+         <!-- Voir (aperçu public) -->
+         <button type="button" class="btn btn-secondary btn-sm" (click)="voirApercu(annonce, $event)">
+          <i class="bi bi-eye"></i> Voir
+         </button>
+
+         @if (annonce.statut === 'brouillon') {
+          <button type="button" class="btn btn-secondary btn-sm" (click)="editerAnnonce(annonce, $event)">
+           <i class="bi bi-pencil"></i> Modifier
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="soumettre(annonce, $event)">
+           <i class="bi bi-send"></i> Soumettre
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(annonce, $event)">
+           <i class="bi bi-trash"></i> Supprimer
+          </button>
+         }
+          @if (annonce.statut === 'en_attente') {
+           <span class="btn btn-status-pending btn-sm">
+            <i class="bi bi-hourglass-split"></i> En validation
+           </span>
+           <button type="button" class="btn btn-success-soft btn-sm" (click)="simulerValidation(annonce, true, $event)">
+            <i class="bi bi-check-lg"></i> Approuver
+           </button>
+           <button type="button" class="btn btn-danger-soft btn-sm" (click)="simulerValidation(annonce, false, $event)">
+            <i class="bi bi-x-lg"></i> Rejeter
+           </button>
+          }
+         @if (annonce.statut === 'publiee') {
+          <button type="button" class="btn btn-secondary btn-sm" (click)="editerAnnonce(annonce, $event)">
+           <i class="bi bi-pencil"></i> Modifier
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="archiver(annonce, $event)">
+           <i class="bi bi-archive"></i> Archiver
+          </button>
+         }
+         @if (annonce.statut === 'rejetee') {
+          <a [routerLink]="['/annonces', annonce.id]" [queryParams]="{ motif: true }" class="btn btn-danger btn-sm">
+           <i class="bi bi-exclamation-circle"></i> Motif
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="archiver(annonce, $event)">
+           <i class="bi bi-archive"></i> Archiver
+          </button>
+         }
+         @if (annonce.statut === 'archivee') {
+          <span class="badge-info-text"><i class="bi bi-archive"></i> Archivée</span>
+         }
+        </div>
+       </td>
+      </tr>
+     }
+     @if (filteredAnnonces.length === 0) {
+      <tr><td colspan="7" class="empty-state">Aucune annonce trouvée pour ce filtre.</td></tr>
+     }
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- MODAL APERÇU PUBLIC (composant dédié) -->
+ @if (annonceApercu) {
+  <app-apercu-annonce
+   [annonce]="annonceApercu"
+   (retour)="fermerApercu()"
+   (soumettre)="soumettreDepuisApercu()">
+  </app-apercu-annonce>
+ }
+
+</div>

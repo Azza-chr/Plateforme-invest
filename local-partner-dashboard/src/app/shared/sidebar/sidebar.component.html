@@ -1,0 +1,52 @@
+<nav class="sidebar">
+ <!-- Logo / En-tête -->
+ <div class="sidebar-header">
+  <div class="logo">
+   <span class="logo-icon"></span>
+   <div class="logo-text">
+    <span class="logo-title">Tunisia Invest</span>
+    <span class="logo-subtitle">Espace Partenaire</span>
+   </div>
+  </div>
+ </div>
+
+ <!-- Infos entreprise -->
+ <div class="company-info">
+  <div class="company-avatar">
+   @if (profil?.logoUrl) {
+    <img [src]="profil?.logoUrl" alt="Logo" class="sidebar-logo">
+   } @else {
+    {{ getInitials(profil?.nomEntreprise) }}
+   }
+  </div>
+  <div class="company-details">
+   <span class="company-name">{{ profil?.nomEntreprise || 'Djerba Invest' }}</span>
+   <span class="company-badge"> Partenaire Local</span>
+  </div>
+ </div>
+
+ <!-- Navigation -->
+ <ul class="nav-list">
+  @for (item of navItems; track item.route) {
+   <li class="nav-item">
+    <a
+     [routerLink]="item.route"
+     routerLinkActive="active"
+     class="nav-link"
+    >
+     <i class="bi {{ item.icon }} nav-icon"></i>
+     <span class="nav-label">{{ item.label }}</span>
+    </a>
+   </li>
+  }
+ </ul>
+
+ <!-- Footer sidebar -->
+ <div class="sidebar-footer">
+  <button type="button" class="nav-link logout-link" style="width: 100%; border: none; background: none; text-align: left;" (click)="deconnexion($event)">
+   <i class="bi bi-box-arrow-right nav-icon"></i>
+   <span class="nav-label">Déconnexion</span>
+  </button>
+  <p class="version">Tunisia Invest v1.0</p>
+ </div>
+</nav>

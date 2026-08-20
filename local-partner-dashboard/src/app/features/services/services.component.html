@@ -1,0 +1,120 @@
+<!-- ─── Toast notification ──────────────────────────────────── -->
+@if (toastVisible) {
+ <div class="toast-container">
+  <div class="toast toast-{{ toastType }}">
+   <i class="bi {{ toastType === 'success' ? 'bi-check-circle-fill' : toastType === 'error' ? 'bi-x-circle-fill' : 'bi-info-circle-fill' }}"></i>
+   <span>{{ toastMessage }}</span>
+   <button class="toast-close" (click)="closeToast()">
+    <i class="bi bi-x-lg"></i>
+   </button>
+  </div>
+ </div>
+}
+
+<!-- ─── En-tête de page ──────────────────────────────────────── -->
+<div class="page-header">
+ <div>
+  <h1 class="page-title"><i class="bi bi-rocket-takeoff-fill"></i> Services de Visibilité</h1>
+  <p class="page-subtitle">Boostez vos opportunités et renforcez la confiance des investisseurs</p>
+ </div>
+</div>
+
+<div class="page-content">
+ <div class="services-grid">
+
+  <!-- ── Card 1 : Boost d'Annonce ─────────────────────────── -->
+  <div class="card service-card">
+   <div class="service-header">
+    <span class="service-icon boost-icon">
+     <i class="bi bi-lightning-charge-fill"></i>
+    </span>
+    <div>
+     <h2>Mise en Avant (Boost)</h2>
+     <p class="service-subtitle">Placez votre annonce en tête des résultats de recherche</p>
+    </div>
+   </div>
+   <p class="service-desc">
+    Les annonces boostées apparaissent en priorité dans l'espace des investisseurs étrangers
+    et génèrent jusqu'à <strong>300% de vues supplémentaires</strong>.
+   </p>
+
+   <div class="boosted-list">
+    <h3><i class="bi bi-lightning-fill text-boost"></i> Vos annonces actuellement boostées :</h3>
+    @if (annoncesBoostees.length > 0) {
+     <ul>
+      @for (a of annoncesBoostees; track a.id) {
+       <li>
+        <div class="boost-item">
+         <i class="bi bi-megaphone-fill"></i>
+         <span class="annonce-title">{{ a.titre }}</span>
+        </div>
+        <span class="badge-exp"
+              [class.badge-exp-urgent]="joursRestants(a.boosteJusquAu!) <= 3">
+         <i class="bi bi-clock-fill"></i>
+         Expire dans {{ joursRestants(a.boosteJusquAu!) }} jour{{ joursRestants(a.boosteJusquAu!) > 1 ? 's' : '' }}
+        </span>
+       </li>
+      }
+     </ul>
+    } @else {
+     <p class="empty-boost">
+      <i class="bi bi-inbox"></i>
+      Aucune annonce actuellement boostée.
+     </p>
+    }
+   </div>
+
+   <button class="btn btn-primary" (click)="boosterAnnonce()">
+    <i class="bi bi-lightning-charge-fill"></i>
+    Booster une nouvelle annonce
+   </button>
+  </div>
+
+  <!-- ── Card 2 : Badge Partenaire Certifié ───────────────── -->
+  <div class="card service-card certif-card">
+   <div class="service-header">
+    <span class="service-icon certif-icon">
+     <i class="bi bi-patch-check-fill"></i>
+    </span>
+    <div>
+     <h2>Badge Partenaire Certifié</h2>
+     <p class="service-subtitle">Validation officielle par la plateforme Tunisia Invest</p>
+    </div>
+   </div>
+   <p class="service-desc">
+    Le badge d'authentification prouve l'existence légale et la fiabilité de votre entreprise
+    tunisienne auprès des fonds et investisseurs internationaux.
+   </p>
+
+   <div class="status-box">
+    @if (profil && profil.certifie) {
+     <div class="certif-active">
+      <span class="certif-check">
+       <i class="bi bi-patch-check-fill"></i>
+      </span>
+      <div>
+       <strong>Votre entreprise est certifiée</strong>
+       <p>Votre badge est visible sur toutes vos annonces et votre profil public.</p>
+      </div>
+     </div>
+    } @else {
+     <div class="certif-pending">
+      <i class="bi bi-info-circle-fill"></i>
+      <div>
+       <span><strong>Statut : non certifié</strong></span>
+       <p>Soumettez vos documents (Registre de Commerce, Patente) pour obtenir la certification.</p>
+      </div>
+     </div>
+    }
+   </div>
+
+   @if (profil && !profil.certifie) {
+    <button class="btn btn-secondary" (click)="demanderCertif()">
+     <i class="bi bi-patch-check-fill"></i>
+     Obtenir la certification
+    </button>
+   }
+  </div>
+
+ </div>
+</div>

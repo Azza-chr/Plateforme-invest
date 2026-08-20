@@ -1,0 +1,14 @@
+<!-- Structure principale de l'application -->
+<div class="app-layout">
+ <!-- Sidebar de navigation (fixe à gauche) -->
+ <app-sidebar></app-sidebar>
+
+ <!-- Zone de contenu principal (à droite de la sidebar) -->
+ <main class="main-content">
+  <!-- router-outlet : Angular injecte ici le composant de la route active -->
+  <router-outlet></router-outlet>
+ </main>
+</div>
+
+<!-- Toast global (rendu au niveau racine, jamais détruit par la navigation) -->
+<app-toast></app-toast>

@@ -1,0 +1,396 @@
+<!-- Toast notification -->
+@if (toastMessage) {
+ <div class="toast-container">
+  <div class="toast toast-{{ toastType }}">
+   <i class="bi {{ toastType === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle' }}"></i>
+   {{ toastMessage }}
+  </div>
+ </div>
+}
+
+<!-- En-tête -->
+<div class="page-header">
+ <div class="header-top">
+  <div>
+   <h1 class="page-title">Leads Reçus</h1>
+   <p class="page-subtitle">Investisseurs ayant manifesté de l'intérêt pour vos annonces</p>
+  </div>
+ </div>
+</div>
+
+<div class="page-content">
+
+ <!-- Cartes de synthèse -->
+ <div class="summary-grid">
+  <div class="summary-card summary-total">
+   <div class="summary-icon"><i class="bi bi-people-fill"></i></div>
+   <div class="summary-info">
+    <span class="summary-value">{{ totalLeads }}</span>
+    <span class="summary-label">Total Leads</span>
+   </div>
+  </div>
+  <div class="summary-card summary-nouveau">
+   <div class="summary-icon"><i class="bi bi-star-fill"></i></div>
+   <div class="summary-info">
+    <span class="summary-value">{{ nouveaux }}</span>
+    <span class="summary-label">Nouveaux</span>
+   </div>
+  </div>
+  <div class="summary-card summary-negociation">
+   <div class="summary-icon"><i class="bi bi-people-fill"></i></div>
+   <div class="summary-info">
+    <span class="summary-value">{{ enNegociation }}</span>
+    <span class="summary-label">En négociation</span>
+   </div>
+  </div>
+  <div class="summary-card summary-conversion">
+   <div class="summary-icon"><i class="bi bi-graph-up-arrow"></i></div>
+   <div class="summary-info">
+    <span class="summary-value">{{ totalLeads > 0 ? ((enNegociation / totalLeads) * 100 | number:'1.0-0') : 0 }}%</span>
+    <span class="summary-label">Taux conversion</span>
+   </div>
+  </div>
+ </div>
+
+ <!-- Filtres -->
+ <div class="filters-row">
+  <div class="filters">
+   <button class="filter-btn" [class.active]="filtreStatut === 'tous'" (click)="setFiltreStatut('tous')">
+    <i class="bi bi-grid"></i> Tous
+   </button>
+   <button class="filter-btn" [class.active]="filtreStatut === 'nouveau'" (click)="setFiltreStatut('nouveau')">
+    <i class="bi bi-star-fill"></i> Nouveaux
+   </button>
+   <button class="filter-btn" [class.active]="filtreStatut === 'contacte'" (click)="setFiltreStatut('contacte')">
+    <i class="bi bi-telephone-fill"></i> Contactés
+   </button>
+   <button class="filter-btn" [class.active]="filtreStatut === 'en_negociation'" (click)="setFiltreStatut('en_negociation')">
+     <i class="bi bi-people-fill"></i> En négociation
+   </button>
+  </div>
+  <select class="annonce-filter" (change)="setFiltreAnnonce(+$any($event.target).value)">
+   <option [value]="0">Toutes les annonces</option>
+   @for (a of annonces; track a.id) {
+    <option [value]="a.id">{{ a.titre }}</option>
+   }
+  </select>
+ </div>
+
+ <!-- Tableau des leads -->
+ <div class="card">
+  <div class="table-container">
+   <table>
+    <thead>
+     <tr>
+      <th>Investisseur</th>
+      <th>Pays</th>
+      <th>Annonce concernée</th>
+      <th>Date</th>
+      <th>Statut</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody>
+     @for (lead of filteredLeads; track lead.id) {
+      <tr>
+       <td>
+        <div class="investisseur-info">
+         <div class="investisseur-avatar avatar-{{ lead.statut }}">{{ lead.investisseurNom[0] }}</div>
+         <div>
+          <span class="investisseur-nom">{{ lead.investisseurNom }}</span>
+          <span class="investisseur-email">{{ lead.investisseurEmail }}</span>
+         </div>
+        </div>
+       </td>
+       <td>
+        <div class="pays-cell">
+         <i class="bi bi-geo-alt"></i> {{ lead.investisseurPays }}
+        </div>
+       </td>
+       <td class="text-muted annonce-titre-cell">{{ lead.annonceTitre }}</td>
+       <td class="text-muted">{{ lead.dateContact | date:'dd/MM/yyyy' }}</td>
+       <td>
+        <span class="badge badge-{{ lead.statut }}">
+         <i class="bi {{ getStatutIcon(lead.statut) }}"></i>
+         {{ getStatutLabel(lead.statut) }}
+        </span>
+       </td>
+       <td>
+        <div class="action-buttons">
+         <!-- Bouton principal : Contacter (ouvre la messagerie) -->
+         <button type="button" class="btn btn-primary btn-sm" (click)="ouvrirMessagerie(lead, $event)">
+          <i class="bi bi-envelope-fill"></i> Contacter
+         </button>
+
+         @if (lead.statut === 'nouveau') {
+          <button type="button" class="btn btn-action-contacte btn-sm" (click)="marquerContacte(lead, $event)">
+           <i class="bi bi-telephone"></i> Marquer contacté
+          </button>
+         }
+         @if (lead.statut === 'contacte') {
+          <button type="button" class="btn btn-action-negociation btn-sm" (click)="marquerEnNegociation(lead, $event)">
+           <i class="bi bi-people"></i> En négo
+          </button>
+         }
+         @if (lead.statut === 'en_negociation') {
+          <span class="badge-info-text"><i class="bi bi-check-circle-fill"></i> Actif</span>
+         }
+         @if (lead.message) {
+          <button type="button" class="btn btn-ghost btn-sm" (click)="toggleMessage(lead.id, $event)">
+           <i class="bi bi-chat-text"></i>
+          </button>
+         }
+        </div>
+       </td>
+      </tr>
+      <!-- Message expansible -->
+      @if (leadMessageOuvert === lead.id && lead.message) {
+       <tr class="message-row">
+        <td colspan="6">
+         <div class="message-box">
+          <strong><i class="bi bi-chat-quote"></i> Message de {{ lead.investisseurNom }} :</strong>
+          <p>{{ lead.message }}</p>
+          <button type="button" class="btn btn-primary btn-sm reply-btn" (click)="ouvrirMessagerie(lead, $event)">
+           <i class="bi bi-reply-fill"></i> Répondre
+          </button>
+         </div>
+        </td>
+       </tr>
+      }
+     }
+     @if (filteredLeads.length === 0) {
+      <tr>
+       <td colspan="6" class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <p>Aucun lead trouvé pour ces critères.</p>
+       </td>
+      </tr>
+     }
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- ═══════════════════════════════════════════════════════════════════
+      SECTION PERFORMANCE PAR ANNONCE — liée aux données réelles
+ ════════════════════════════════════════════════════════════════════ -->
+  <div class="stats-section-header">
+   <h2 class="section-main-title">
+    <i class="bi bi-bar-chart-fill"></i> Performance & Conversion
+   </h2>
+   <p class="section-main-subtitle">Analyse en temps réel de l'intérêt et de la conversion par annonce</p>
+  </div>
+
+  <!-- GRAPHIQUES DE SYNTHESE (REPARTITION PAR TYPE & PAR ANNONCE COTE A COTE) -->
+  <div class="leads-stats-row">
+    <!-- SECTION : REPARTITION DES LEADS PAR TYPE AVEC CHART -->
+    @if (leadsParType && leadsParType.length > 0) {
+    <div class="card type-chart-card">
+      <h3 class="type-chart-title">
+        <i class="bi bi-pie-chart-fill"></i> Répartition des leads par type
+      </h3>
+
+      <div class="type-chart-container">
+        <!-- Donut / Pie Chart -->
+        <div class="pie-chart-wrapper">
+          <div class="pie-chart-ring" [style.background]="getPieGradient()">
+            <div class="pie-chart-hole">
+              <span class="pie-total-num">{{ totalLeadsTypes }}</span>
+              <span class="pie-total-label">Total Leads</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Cards / Legend -->
+        <div class="type-cards-grid">
+          @for (typeStat of leadsParType; track typeStat.typeAnnonce) {
+            <div class="type-stat-card">
+              <div class="type-stat-header">
+                <div class="type-icon-circle" [style.background]="getTypeColor(typeStat.typeAnnonce)">
+                  <i class="bi {{ getTypeIcon(typeStat.typeAnnonce.toLowerCase()) }}"></i>
+                </div>
+                <span class="type-stat-name">{{ typeStat.typeAnnonce }}</span>
+              </div>
+              <div class="type-stat-body">
+                <span class="type-stat-val">{{ typeStat.nombreLeads }}</span>
+                <span class="type-stat-pct">
+                  {{ totalLeadsTypes > 0 ? (typeStat.nombreLeads / totalLeadsTypes * 100 | number:'1.0-0') : 0 }}%
+                </span>
+              </div>
+              <div class="type-progress-bar">
+                <div class="type-progress-fill" 
+                     [style.width.%]="totalLeadsTypes > 0 ? (typeStat.nombreLeads / totalLeadsTypes * 100) : 0"
+                     [style.background]="getTypeColor(typeStat.typeAnnonce)">
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- COMPARATIF GRAPHIQUE DES LEADS PAR ANNONCE -->
+    @if (leadsParAnnonce.length > 0) {
+    <div class="card type-chart-card">
+      <h3 class="type-chart-title">
+        <i class="bi bi-bar-chart-fill"></i> Comparatif des leads par annonce
+      </h3>
+      <div style="display: flex; flex-direction: column; gap: 1.25rem; padding: 0.5rem 0;">
+        @for (item of leadsParAnnonce; track item.annonceTitre) {
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: #334155;">
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 75%;" [title]="item.annonceTitre">{{ item.annonceTitre }}</span>
+              <span style="color: #10b981; font-weight: 700;">{{ item.count }} leads</span>
+            </div>
+            <div style="height: 12px; background: #f1f5f9; border-radius: 6px; overflow: hidden; display: flex; align-items: center; border: 1px solid #e2e8f0;">
+              <div [style.width.%]="item.max > 0 ? (item.count / item.max * 100) : 0" 
+                   [style.background]="getTypeColor(item.annonceType)" 
+                   style="height: 100%; border-radius: 6px; transition: width 0.4s ease;">
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+    }
+  </div>
+
+ @if (leadsParAnnonce.length === 0) {
+  <div class="card empty-stats-card">
+   <i class="bi bi-pie-chart"></i>
+   <h3>Aucun lead enregistré</h3>
+   <p>Les statistiques apparaîtront dès que des investisseurs manifesteront de l'intérêt pour vos annonces.</p>
+  </div>
+ } @else {
+  <!-- Cartes de performance -->
+  <div class="perf-cards-grid">
+   @for (item of leadsParAnnonce; track item.annonceTitre; let i = $index) {
+    <div class="perf-card" [class.perf-card--winner]="i === 0">
+     <!-- Médaille / Rang -->
+     <div class="perf-rank-badge" [class.rank-gold]="i === 0" [class.rank-silver]="i === 1" [class.rank-bronze]="i === 2" [class.rank-default]="i > 2">
+      @if (i === 0) { <i class="bi bi-trophy-fill"></i> }
+      @else { {{ i + 1 }} }
+     </div>
+
+     <!-- Icône de type -->
+     <div class="perf-type-icon type-icon-{{ item.annonceType }}">
+      <i class="bi {{ getTypeIcon(item.annonceType) }}"></i>
+     </div>
+
+     <!-- Titre de l'annonce -->
+     <h3 class="perf-annonce-title" [title]="item.annonceTitre">{{ item.annonceTitre }}</h3>
+     <span class="perf-type-badge type-{{ item.annonceType }}">{{ item.annonceType }}</span>
+
+     <!-- Barre de progression (relative au meilleur) -->
+     <div class="perf-progress-wrapper">
+      <div class="perf-progress-bar">
+       <div class="perf-progress-fill" [style.width.%]="item.pct"></div>
+      </div>
+      <span class="perf-pct-text">{{ item.pct }}% du top</span>
+     </div>
+
+     <!-- Métriques clés liées aux données réelles -->
+     <div class="perf-metrics-row">
+      <div class="perf-metric">
+       <span class="perf-metric-value">{{ item.count }}</span>
+       <span class="perf-metric-label"><i class="bi bi-people"></i> Leads</span>
+      </div>
+      <div class="perf-metric-divider"></div>
+      <div class="perf-metric">
+       <span class="perf-metric-value text-gray">{{ item.vues }}</span>
+       <span class="perf-metric-label"><i class="bi bi-eye"></i> Vues</span>
+      </div>
+      <div class="perf-metric-divider"></div>
+      <div class="perf-metric">
+       <span class="perf-metric-value" [class.text-green]="item.conversion >= 5" [class.text-orange]="item.conversion < 5 && item.conversion > 0" [class.text-red]="item.conversion === 0">
+        {{ item.conversion }}%
+       </span>
+       <span class="perf-metric-label"><i class="bi bi-calculator"></i> Conv.</span>
+      </div>
+     </div>
+
+     <!-- Indicateur de qualité de conversion -->
+     <div class="perf-quality-bar">
+      @if (item.conversion >= 5) {
+       <span class="quality-badge quality-good"><i class="bi bi-check-circle-fill"></i> Bonne conversion</span>
+      } @else if (item.conversion > 0) {
+       <span class="quality-badge quality-low"><i class="bi bi-exclamation-circle-fill"></i> Conversion faible</span>
+      } @else {
+       <span class="quality-badge quality-none"><i class="bi bi-dash-circle"></i> Aucune vue enregistrée</span>
+      }
+     </div>
+    </div>
+   }
+  </div>
+
+  <!-- Légende méthode de calcul -->
+  <div class="calc-legend">
+   <i class="bi bi-info-circle"></i>
+   <span>
+     <strong>Taux de conversion</strong> = Nombre de leads ÷ Nombre de vues × 100.
+   </span>
+  </div>
+ }
+
+</div>
+
+<!-- ─── Modale Messagerie ──────────────────────────────────────── -->
+@if (leadPourMessage) {
+ <div class="modal-overlay" (click)="fermerMessagerie()">
+  <div class="messaging-modal" (click)="$event.stopPropagation()">
+
+   @if (messageEnvoye) {
+    <div class="message-success">
+     <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
+     <h3>Message envoyé !</h3>
+     <p>Votre client de messagerie s'est ouvert. Le lead a été marqué comme "Contacté".</p>
+    </div>
+   } @else {
+    <!-- En-tête -->
+    <div class="modal-header">
+     <div class="modal-header-info">
+      <div class="recipient-avatar">{{ leadPourMessage.investisseurNom[0] }}</div>
+      <div>
+       <h3>Contacter l'investisseur</h3>
+       <p class="recipient-name">
+        {{ leadPourMessage.investisseurNom }}
+        <span class="recipient-country"><i class="bi bi-geo-alt"></i> {{ leadPourMessage.investisseurPays }}</span>
+       </p>
+       <p class="recipient-email"><i class="bi bi-envelope"></i> {{ leadPourMessage.investisseurEmail }}</p>
+      </div>
+     </div>
+     <button class="modal-close" (click)="fermerMessagerie()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <!-- Annonce concernée -->
+    <div class="modal-annonce-ref">
+     <i class="bi bi-megaphone"></i>
+     <span>Annonce : <strong>{{ leadPourMessage.annonceTitre }}</strong></span>
+    </div>
+
+    <!-- Sujet -->
+    <div class="msg-field">
+     <label>Sujet</label>
+     <input type="text" class="msg-input" [(ngModel)]="messageSujet">
+    </div>
+
+    <!-- Corps du message -->
+    <div class="msg-field">
+     <label>Message</label>
+     <textarea class="msg-textarea" rows="7" [(ngModel)]="messageTexte"></textarea>
+    </div>
+
+    <!-- Actions -->
+    <div class="modal-footer">
+     <button class="btn btn-secondary" (click)="fermerMessagerie()">
+      <i class="bi bi-x"></i> Annuler
+     </button>
+     <button class="btn btn-primary" (click)="envoyerMessage()">
+      <i class="bi bi-send-fill"></i> Envoyer le message
+     </button>
+    </div>
+   }
+  </div>
+ </div>
+}

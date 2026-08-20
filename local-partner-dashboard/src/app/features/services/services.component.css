@@ -1,0 +1,318 @@
+/* ============================================================
+   SERVICES DE VISIBILITÉ — Styles complets
+============================================================ */
+
+/* ── En-tête ─────────────────────────────────────────────── */
+.page-header {
+ padding: 32px 32px 24px;
+ background: white;
+ border-bottom: 1px solid #e5e7eb;
+}
+
+.page-title {
+ font-size: 24px;
+ font-weight: 800;
+ color: #1a1a2e;
+ margin: 0 0 6px;
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+
+.page-title i { color: #2563eb; }
+
+.page-subtitle {
+ font-size: 14px;
+ color: #6b7280;
+ margin: 0;
+}
+
+/* ── Contenu ──────────────────────────────────────────────── */
+.page-content {
+ padding: 32px;
+}
+
+/* ── Grille des cards ─────────────────────────────────────── */
+.services-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 24px;
+}
+
+@media (max-width: 900px) {
+ .services-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Card service générique ───────────────────────────────── */
+.service-card {
+ padding: 28px;
+ display: flex;
+ flex-direction: column;
+ gap: 20px;
+ border-radius: 18px;
+ border: 1px solid #e5e7eb;
+ background: white;
+ box-shadow: 0 2px 12px rgba(0,0,0,.04);
+ transition: box-shadow .2s, transform .2s;
+}
+
+.service-card:hover {
+ box-shadow: 0 8px 30px rgba(0,0,0,.10);
+ transform: translateY(-2px);
+}
+
+/* ── En-tête de la card ───────────────────────────────────── */
+.service-header {
+ display: flex;
+ align-items: flex-start;
+ gap: 16px;
+}
+
+.service-icon {
+ width: 54px;
+ height: 54px;
+ border-radius: 14px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 22px;
+ flex-shrink: 0;
+}
+
+.boost-icon  { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; }
+.certif-icon { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+
+.service-header h2 {
+ font-size: 18px;
+ font-weight: 700;
+ color: #1a1a2e;
+ margin: 0 0 4px;
+}
+
+.service-subtitle {
+ font-size: 13px;
+ color: #6b7280;
+ margin: 0;
+}
+
+.service-desc {
+ font-size: 14px;
+ color: #4b5563;
+ line-height: 1.6;
+ margin: 0;
+}
+
+/* ── Liste des annonces boostées ──────────────────────────── */
+.boosted-list {
+ background: #fffbeb;
+ border: 1px solid #fde68a;
+ border-radius: 12px;
+ padding: 16px;
+}
+
+.boosted-list h3 {
+ font-size: 13px;
+ font-weight: 600;
+ color: #92400e;
+ margin: 0 0 12px;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.text-boost { color: #f59e0b; }
+
+.boosted-list ul {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+}
+
+.boosted-list li {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ flex-wrap: wrap;
+}
+
+.boost-item {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ color: #1a1a2e;
+}
+
+.boost-item i { color: #f59e0b; font-size: 15px; }
+
+.annonce-title {
+ font-size: 14px;
+ font-weight: 600;
+ color: #1a1a2e;
+}
+
+/* ── Badge expiration ─────────────────────────────────────── */
+.badge-exp {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ background: #d1fae5;
+ color: #065f46;
+ font-size: 12px;
+ font-weight: 600;
+ padding: 4px 10px;
+ border-radius: 20px;
+ white-space: nowrap;
+}
+
+.badge-exp i { font-size: 11px; }
+
+/* Urgent : moins de 3 jours */
+.badge-exp-urgent {
+ background: #fee2e2;
+ color: #991b1b;
+ animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+ 0%, 100% { opacity: 1; }
+ 50%       { opacity: .7; }
+}
+
+/* ── État vide ────────────────────────────────────────────── */
+.empty-boost {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ font-size: 13px;
+ color: #9ca3af;
+ margin: 0;
+}
+
+.empty-boost i { font-size: 16px; }
+
+/* ── Card Certification ───────────────────────────────────── */
+.certif-card {
+ border-color: #bfdbfe;
+ background: linear-gradient(160deg, #ffffff 60%, #eff6ff);
+}
+
+/* ── Boîte de statut ──────────────────────────────────────── */
+.status-box {
+ border-radius: 12px;
+ padding: 16px;
+}
+
+.certif-active {
+ display: flex;
+ align-items: flex-start;
+ gap: 14px;
+ background: #f0fdf4;
+ border: 1px solid #bbf7d0;
+ border-radius: 12px;
+ padding: 16px;
+}
+
+.certif-check {
+ font-size: 28px;
+ color: #16a34a;
+ flex-shrink: 0;
+ line-height: 1;
+}
+
+.certif-active strong {
+ display: block;
+ font-size: 15px;
+ color: #065f46;
+ margin-bottom: 4px;
+}
+
+.certif-active p {
+ font-size: 13px;
+ color: #4b5563;
+ margin: 0;
+}
+
+.certif-pending {
+ display: flex;
+ align-items: flex-start;
+ gap: 12px;
+ background: #eff6ff;
+ border: 1px solid #bfdbfe;
+ border-radius: 12px;
+ padding: 16px;
+ font-size: 14px;
+ color: #1e40af;
+}
+
+.certif-pending i { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+.certif-pending span strong { display: block; margin-bottom: 4px; }
+
+.certif-pending p {
+ font-size: 13px;
+ color: #3b82f6;
+ margin: 0;
+}
+
+/* ── Boutons ──────────────────────────────────────────────── */
+.btn-secondary {
+ background: linear-gradient(135deg, #3b82f6, #2563eb);
+ color: white;
+}
+
+.btn-secondary:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+
+/* ── Toast ────────────────────────────────────────────────── */
+.toast-container {
+ position: fixed;
+ bottom: 32px;
+ right: 32px;
+ z-index: 1000;
+ animation: slideUp .3s ease;
+}
+
+@keyframes slideUp {
+ from { transform: translateY(20px); opacity: 0; }
+ to   { transform: translateY(0);    opacity: 1; }
+}
+
+.toast {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ padding: 14px 20px;
+ border-radius: 14px;
+ font-size: 14px;
+ font-weight: 500;
+ box-shadow: 0 8px 30px rgba(0,0,0,.15);
+ max-width: 420px;
+}
+
+.toast i:first-child { font-size: 18px; flex-shrink: 0; }
+
+.toast-success { background: #f0fdf4; color: #065f46; border: 1px solid #bbf7d0; }
+.toast-success i:first-child { color: #16a34a; }
+
+.toast-error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.toast-error   i:first-child { color: #dc2626; }
+
+.toast-info    { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.toast-info    i:first-child { color: #2563eb; }
+
+.toast-close {
+ margin-left: auto;
+ background: none;
+ border: none;
+ cursor: pointer;
+ color: inherit;
+ opacity: .6;
+ padding: 2px;
+ line-height: 1;
+ flex-shrink: 0;
+}
+
+.toast-close:hover { opacity: 1; }

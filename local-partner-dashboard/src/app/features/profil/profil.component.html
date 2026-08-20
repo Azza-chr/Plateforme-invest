@@ -1,0 +1,274 @@
+<div class="page-header">
+ <div>
+  <h1 class="page-title">Mon Profil Entreprise</h1>
+  <p class="page-subtitle">Gérez vos informations publiques et votre visibilité sur Tunisia Invest</p>
+ </div>
+</div>
+
+<div class="page-content">
+ <div class="profil-grid">
+
+  <!-- Carte Profil / Formulaire -->
+  <div class="card profil-card">
+   <div class="profil-header">
+    <div class="avatar-large">
+     @if (profil.logoUrl) {
+      <img [src]="profil.logoUrl" alt="Logo" class="profil-logo">
+     } @else {
+      {{ getInitials(profil.nomEntreprise) }}
+     }
+    </div>
+    <div class="header-info">
+     <h2>{{ profil.nomEntreprise || 'Nom non renseigné' }}</h2>
+     <span class="secteur-tag">
+      @if (profil.secteurActivite) { {{ profil.secteurActivite }} }
+      @if (profilRegion) { • {{ profilRegion }} }
+     </span>
+     @if (profil.certifie) {
+      <span class="badge-certifie">✅ Partenaire Certifié</span>
+     }
+    </div>
+    <button class="btn btn-secondary btn-sm" (click)="toggleEdit()">
+     <i class="bi {{ isEditing ? 'bi-x-lg' : 'bi-pencil' }}"></i>
+     {{ isEditing ? 'Annuler' : 'Modifier' }}
+    </button>
+   </div>
+
+   <hr class="divider">
+
+   @if (!isEditing) {
+    <!-- Vue Détails -->
+    <div class="details-grid">
+     <div class="detail-item">
+      <span class="detail-label"><i class="bi bi-envelope"></i> Email de contact</span>
+      <span class="detail-value">{{ profil.email || '—' }}</span>
+     </div>
+     <div class="detail-item">
+      <span class="detail-label"><i class="bi bi-telephone"></i> Téléphone</span>
+      <span class="detail-value">{{ profil.telephone || '—' }}</span>
+     </div>
+     <div class="detail-item">
+      <span class="detail-label"><i class="bi bi-geo-alt"></i> Adresse</span>
+      <span class="detail-value">
+       {{ profil.adresse ? profil.adresse + ', ' + profil.ville : '—' }}
+      </span>
+     </div>
+     <div class="detail-item">
+      <span class="detail-label"><i class="bi bi-map"></i> Région</span>
+      <span class="detail-value">{{ profilRegion || '—' }}</span>
+     </div>
+     <div class="detail-item">
+      <span class="detail-label"><i class="bi bi-building"></i> Secteur</span>
+      <span class="detail-value">{{ profil.secteurActivite || '—' }}</span>
+     </div>
+     <div class="detail-item">
+      <span class="detail-label"><i class="bi bi-globe"></i> Site Web</span>
+      <span class="detail-value">
+       @if (profil.siteWeb) {
+        <a [href]="profil.siteWeb" target="_blank" class="site-web-link">
+         <i class="bi bi-box-arrow-up-right"></i> {{ profil.siteWeb }}
+        </a>
+       } @else {
+        <span class="text-muted">Non renseigné</span>
+       }
+      </span>
+     </div>
+     <div class="detail-item full-width">
+      <span class="detail-label"><i class="bi bi-card-text"></i> Description publique</span>
+      <p class="detail-description">{{ profil.description || 'Aucune description disponible.' }}</p>
+     </div>
+    </div>
+   } @else {
+    <!-- Formulaire d'édition -->
+    <form [formGroup]="profilForm" (ngSubmit)="onSubmit()" class="edit-form" novalidate>
+
+     <!-- Bandeau récapitulatif des erreurs (visible après tentative de soumission) -->
+     @if (profilForm.invalid && profilForm.touched) {
+      <div class="error-banner" role="alert">
+       <div class="error-banner-title">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        Veuillez corriger les champs suivants avant d'enregistrer :
+       </div>
+       <ul class="error-banner-list">
+        @for (champ of champsInvalides; track champ) {
+         <li>{{ champ }}</li>
+        }
+       </ul>
+      </div>
+     }
+     <!-- Zone upload logo -->
+     <div class="form-group full-width">
+      <label>Logo de l'entreprise</label>
+      <div class="logo-upload-zone"
+           [class.drag-over]="isDragOver"
+           [class.has-logo]="logoPreview"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave()"
+           (drop)="onDrop($event)"
+           (click)="logoInput.click()">
+       @if (logoPreview) {
+        <img [src]="logoPreview" alt="Aperçu logo" class="logo-preview-img">
+        <div class="logo-overlay">
+         <i class="bi bi-pencil-fill"></i> Changer
+        </div>
+       } @else {
+        <div class="logo-placeholder">
+         <i class="bi bi-cloud-upload"></i>
+         <span>Glisser-déposer ou cliquer pour choisir</span>
+         <small>PNG, JPG, WEBP — max 2 Mo</small>
+        </div>
+       }
+       <input #logoInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+      </div>
+      @if (logoPreview) {
+       <button type="button" class="btn-remove-logo" (click)="removeLogo()">
+        <i class="bi bi-trash"></i> Supprimer le logo
+       </button>
+      }
+     </div>
+
+     <div class="form-grid">
+      <!-- Nom entreprise -->
+      <div class="form-group" [class.has-error]="isInvalid('nomEntreprise')">
+       <label for="nomEntreprise">Nom de l'entreprise <span class="required">*</span></label>
+       <input id="nomEntreprise" formControlName="nomEntreprise" placeholder="Ex: Djerba Invest & Tourism">
+       @if (hasError('nomEntreprise', 'required')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Champ obligatoire</span>
+       }
+       @if (hasError('nomEntreprise', 'minlength')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Minimum 2 caractères</span>
+       }
+      </div>
+
+      <!-- Email -->
+      <div class="form-group" [class.has-error]="isInvalid('email')">
+       <label for="email">Email de contact <span class="required">*</span></label>
+       <input id="email" formControlName="email" type="email" placeholder="contact@entreprise.com">
+       @if (hasError('email', 'required')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Champ obligatoire</span>
+       }
+       @if (hasError('email', 'email')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Adresse email invalide</span>
+       }
+      </div>
+
+      <!-- Téléphone -->
+      <div class="form-group" [class.has-error]="isInvalid('telephone')">
+       <label for="telephone">Téléphone <span class="required">*</span></label>
+       <input id="telephone" formControlName="telephone" placeholder="+216 71 000 000">
+       @if (hasError('telephone', 'required')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Champ obligatoire</span>
+       }
+       @if (hasError('telephone', 'pattern')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Format invalide (8 à 15 chiffres)</span>
+       }
+      </div>
+
+      <!-- Secteur -->
+      <div class="form-group">
+       <label for="secteurActivite">Secteur d'activité</label>
+       <select id="secteurActivite" formControlName="secteurActivite">
+        <option value="">— Sélectionner un secteur —</option>
+        @for (s of secteurs; track s) {
+         <option [value]="s">{{ s }}</option>
+        }
+       </select>
+      </div>
+
+      <!-- Région -->
+      <div class="form-group">
+       <label for="region">Région</label>
+       <select id="region" formControlName="region">
+        <option value="">— Sélectionner une région —</option>
+        @for (r of regions; track r) {
+         <option [value]="r">{{ r }}</option>
+        }
+       </select>
+      </div>
+
+      <!-- Adresse -->
+      <div class="form-group">
+       <label for="adresse">Adresse</label>
+       <input id="adresse" formControlName="adresse" placeholder="123 Rue de la Liberté">
+      </div>
+
+      <!-- Ville -->
+      <div class="form-group">
+       <label for="ville">Ville</label>
+       <input id="ville" formControlName="ville" placeholder="Tunis">
+      </div>
+
+      <!-- Site web -->
+      <div class="form-group" [class.has-error]="isInvalid('siteWeb')">
+       <label for="siteWeb">Site Web</label>
+       <div class="input-with-icon" [class.url-valid]="siteWebValide" [class.url-invalid]="isInvalid('siteWeb')">
+        <i class="bi bi-globe input-icon-left"></i>
+        <input id="siteWeb" formControlName="siteWeb" placeholder="https://www.mon-entreprise.com">
+        @if (siteWebValide) {
+         <i class="bi bi-check-circle-fill input-icon-right valid-icon"></i>
+        }
+        @if (isInvalid('siteWeb')) {
+         <i class="bi bi-x-circle-fill input-icon-right invalid-icon"></i>
+        }
+       </div>
+       @if (hasError('siteWeb', 'invalidUrl')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> URL invalide — format attendu : <strong>https://mon-site.com</strong></span>
+       }
+      </div>
+
+      <!-- Description -->
+      <div class="form-group full-width" [class.has-error]="isInvalid('description')">
+       <label for="description">
+        Description publique
+        <span class="char-count" [class.near-limit]="descLength > 400">{{ descLength }}/500</span>
+       </label>
+       <textarea id="description" formControlName="description" rows="4"
+                 placeholder="Décrivez votre entreprise, vos activités et ce que vous proposez aux investisseurs..."></textarea>
+       @if (hasError('description', 'maxlength')) {
+        <span class="field-error"><i class="bi bi-exclamation-circle"></i> Maximum 500 caractères</span>
+       }
+      </div>
+     </div>
+
+     <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="toggleEdit()">
+       <i class="bi bi-x-lg"></i> Annuler
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="profilForm.invalid || isSaving">
+       @if (isSaving) {
+        <span class="spinner"></span> Enregistrement...
+       } @else {
+        <i class="bi bi-check-lg"></i> Enregistrer le profil
+       }
+      </button>
+     </div>
+    </form>
+   }
+  </div>
+
+  <!-- Services de Visibilité -->
+  <div class="services-column">
+
+   <div class="card service-card boost-card">
+    <div class="service-icon">🚀</div>
+    <h3>Boost d'Annonce</h3>
+    <p>Mettez en avant vos annonces en tête de liste pour obtenir 3x plus de vues et de leads.</p>
+    <button class="btn btn-primary" (click)="boosterAnnonce()">🚀 Booster une annonce</button>
+   </div>
+
+   <div class="card service-card certif-card">
+    <div class="service-icon">🏅</div>
+    <h3>Badge Partenaire Certifié</h3>
+    <p>Gagnez la confiance des investisseurs étrangers grâce au badge de vérification officiel Tunisia Invest.</p>
+    @if (profil.certifie) {
+     <div class="certif-status active">✅ Vous êtes déjà certifié</div>
+    } @else {
+     <button class="btn btn-secondary" (click)="demanderCertification()">Obtenir la certification</button>
+    }
+   </div>
+
+  </div>
+
+ </div>
+
+</div>
