@@ -13,7 +13,7 @@ public class RagService {
     private final QdrantService qdrantService;
     private final DocumentChunkRepository chunkRepository;
 
-    private static final int TOP_K = 3;
+    private static final int TOP_K = 5;
 
     public RagService(EmbeddingService embeddingService,
                       QdrantService qdrantService,
