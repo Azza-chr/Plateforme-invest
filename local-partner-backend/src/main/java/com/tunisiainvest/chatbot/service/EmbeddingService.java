@@ -4,8 +4,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +43,12 @@ public class EmbeddingService {
     // On fait une moyenne (mean pooling) pour obtenir UN SEUL vecteur qui represente
     // le sens de la phrase entiere - c'est ce vecteur unique qu'on stocke dans Qdrant.
     private List<Double> parseAndPool(String rawJson) {
-        JsonNode root = objectMapper.readTree(rawJson);
+        JsonNode root;
+        try {
+            root = objectMapper.readTree(rawJson);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new RuntimeException("Failed to parse embedding response", e);
+        }
 
         // Cas 1 : reponse deja "plate" (un seul vecteur de 384 nombres)
         if (root.isArray() && root.size() > 0 && root.get(0).isNumber()) {

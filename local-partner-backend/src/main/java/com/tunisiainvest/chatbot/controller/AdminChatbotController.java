@@ -76,4 +76,13 @@ public class AdminChatbotController {
                 log.getCreatedAt()
         );
     }
+
+    @Autowired
+    private com.tunisiainvest.chatbot.service.DocumentIngestionService ingestionService;
+
+    @PostMapping("/ingest-documents")
+    public String ingestDocuments() throws java.io.IOException {
+        ingestionService.ingestAllDocuments();
+        return "Documents ingested successfully.";
+    }
 }

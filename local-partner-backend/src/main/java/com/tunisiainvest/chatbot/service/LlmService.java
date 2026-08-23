@@ -4,8 +4,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Map;
@@ -90,7 +90,12 @@ public class LlmService {
     }
 
     private String extractTextFromResponse(String rawJson) {
-        JsonNode root = objectMapper.readTree(rawJson);
+        JsonNode root;
+        try {
+            root = objectMapper.readTree(rawJson);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new RuntimeException("Failed to parse LLM response", e);
+        }
         JsonNode choices = root.get("choices");
         if (choices != null && choices.isArray() && !choices.isEmpty()) {
             return choices.get(0).get("message").get("content").asText();
