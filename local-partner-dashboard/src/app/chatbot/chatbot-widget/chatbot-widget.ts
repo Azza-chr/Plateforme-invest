@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ChatbotService } from '../chatbot';
 import { ChatbotStateService } from '../chatbot-state.service';
-import { ChatBubble } from '../chatbot.model';
+import { ChatBubble, Conversation } from '../chatbot.model';
 import { TRANSLATIONS, ChatbotTranslations } from '../chatbot.translations';
 
 type SupportedLanguage = 'fr' | 'en' | 'ar';
@@ -19,6 +19,7 @@ type SupportedLanguage = 'fr' | 'en' | 'ar';
 export class ChatbotWidget implements OnInit, OnDestroy {
   isOpen = false;
   isFullscreen = false;
+  sidebarCollapsed = false;
   userInput = '';
   isBotTyping = false;
   currentRole: string | null = null;
@@ -33,6 +34,19 @@ export class ChatbotWidget implements OnInit, OnDestroy {
   isRecording = false;
   speechSupported = true;
   private recognition: any;
+
+  conversations: Conversation[] = [];
+  activeConversationId: string | null = null;
+  renamingId: string | null = null;
+  renameInput = '';
+
+  // ── Sidebar resize state ──────────────────────────────────
+  sidebarWidth = 280; // default width in px
+  private readonly minSidebarWidth = 180;
+  private readonly maxSidebarWidth = 480;
+  private isResizing = false;
+  private resizeMoveHandler = (e: MouseEvent) => this.onResizeMove(e);
+  private resizeUpHandler = () => this.onResizeEnd();
 
   private subscriptions = new Subscription();
 
@@ -54,12 +68,46 @@ export class ChatbotWidget implements OnInit, OnDestroy {
     );
 
     this.currentLanguage = this.detectBrowserLanguage();
-    this.applyLanguage(this.currentLanguage);
+    this.t = TRANSLATIONS[this.currentLanguage];
+    this.suggestions = this.getSuggestions();
     this.initSpeechRecognition();
+
+    this.subscriptions.add(
+      this.stateService.conversations$.subscribe(convs => {
+        this.conversations = convs;
+      })
+    );
+
+    this.subscriptions.add(
+      this.stateService.activeConversationId$.subscribe(id => {
+        this.activeConversationId = id;
+        this.loadActiveConversationMessages();
+      })
+    );
+
+    if (this.stateService.getConversations().length === 0) {
+      this.stateService.createConversation([
+        { sender: 'bot', text: this.getWelcomeMessage(), lang: this.currentLanguage }
+      ]);
+    }
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    document.removeEventListener('mousemove', this.resizeMoveHandler);
+    document.removeEventListener('mouseup', this.resizeUpHandler);
+  }
+
+  private loadActiveConversationMessages(): void {
+    const active = this.stateService.getActiveConversation();
+    this.messages = active ? active.messages : [];
+    this.cdr.detectChanges();
+  }
+
+  private persistMessages(): void {
+    if (this.activeConversationId) {
+      this.stateService.updateMessages(this.activeConversationId, this.messages);
+    }
   }
 
   private detectBrowserLanguage(): SupportedLanguage {
@@ -77,9 +125,6 @@ export class ChatbotWidget implements OnInit, OnDestroy {
 
   private applyLanguage(lang: SupportedLanguage): void {
     this.t = TRANSLATIONS[lang];
-    if (this.messages.length <= 1) {
-      this.messages = [{ sender: 'bot', text: this.getWelcomeMessage(), lang: this.currentLanguage }];
-    }
     this.suggestions = this.getSuggestions();
   }
 
@@ -89,6 +134,41 @@ export class ChatbotWidget implements OnInit, OnDestroy {
 
   toggleFullscreen(): void {
     this.isFullscreen = !this.isFullscreen;
+  }
+
+  toggleSidebar(): void {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+
+  // ── Sidebar resize ────────────────────────────────────────
+
+  startResize(event: MouseEvent): void {
+    this.isResizing = true;
+    event.preventDefault();
+    document.addEventListener('mousemove', this.resizeMoveHandler);
+    document.addEventListener('mouseup', this.resizeUpHandler);
+  }
+
+  private onResizeMove(event: MouseEvent): void {
+    if (!this.isResizing) return;
+
+    // Mirror the drag direction for RTL layouts (Arabic)
+    const isRtl = this.currentLanguage === 'ar';
+    const rawWidth = isRtl
+      ? window.innerWidth - event.clientX
+      : event.clientX;
+
+    this.sidebarWidth = Math.min(
+      this.maxSidebarWidth,
+      Math.max(this.minSidebarWidth, rawWidth)
+    );
+    this.cdr.detectChanges();
+  }
+
+  private onResizeEnd(): void {
+    this.isResizing = false;
+    document.removeEventListener('mousemove', this.resizeMoveHandler);
+    document.removeEventListener('mouseup', this.resizeUpHandler);
   }
 
   getWelcomeMessage(): string {
@@ -124,10 +204,18 @@ export class ChatbotWidget implements OnInit, OnDestroy {
 
     this.lastUserQuestion = text;
 
+    const isFirstUserMessage = !this.messages.some(m => m.sender === 'user');
+
     this.messages.push({ sender: 'user', text, lang: this.currentLanguage });
     this.userInput = '';
     this.isBotTyping = true;
+    this.persistMessages();
     this.cdr.detectChanges();
+
+    if (isFirstUserMessage && this.activeConversationId) {
+      const shortTitle = text.length > 40 ? text.slice(0, 40) + '…' : text;
+      this.stateService.renameIfDefault(this.activeConversationId, shortTitle);
+    }
 
     this.chatbotService.sendMessage(text, this.currentRole, this.currentLanguage).subscribe({
       next: (reply) => {
@@ -138,6 +226,7 @@ export class ChatbotWidget implements OnInit, OnDestroy {
           lang: this.currentLanguage
         });
         this.isBotTyping = false;
+        this.persistMessages();
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -147,6 +236,7 @@ export class ChatbotWidget implements OnInit, OnDestroy {
           lang: this.currentLanguage
         });
         this.isBotTyping = false;
+        this.persistMessages();
         this.cdr.detectChanges();
         console.error('Chatbot error:', err);
       }
@@ -165,55 +255,92 @@ export class ChatbotWidget implements OnInit, OnDestroy {
 
   clearConversation(): void {
     this.messages = [{ sender: 'bot', text: this.getWelcomeMessage(), lang: this.currentLanguage }];
-    this.suggestions = this.getSuggestions();
+    this.persistMessages();
+  }
+
+  // ── Conversation history ──────────────────────────────────
+
+  newConversation(): void {
+    this.stateService.createConversation([
+      { sender: 'bot', text: this.getWelcomeMessage(), lang: this.currentLanguage }
+    ]);
+  }
+
+  selectConversation(id: string): void {
+    this.stateService.switchConversation(id);
+  }
+
+  deleteConversation(id: string, event: Event): void {
+    event.stopPropagation();
+    this.stateService.deleteConversation(id);
+    if (this.stateService.getConversations().length === 0) {
+      this.newConversation();
+    }
+  }
+
+  startRename(conv: Conversation, event: Event): void {
+    event.stopPropagation();
+    this.renamingId = conv.id;
+    this.renameInput = conv.name;
+  }
+
+  confirmRename(id: string): void {
+    const trimmed = this.renameInput.trim();
+    if (trimmed) {
+      this.stateService.renameConversation(id, trimmed);
+    }
+    this.renamingId = null;
+  }
+
+  cancelRename(): void {
+    this.renamingId = null;
   }
 
   private initSpeechRecognition(): void {
-  const SpeechRecognitionApi = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognitionApi = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
-  if (!SpeechRecognitionApi) {
-    this.speechSupported = false;
-    return;
+    if (!SpeechRecognitionApi) {
+      this.speechSupported = false;
+      return;
+    }
+
+    this.recognition = new SpeechRecognitionApi();
+    this.recognition.continuous = false;
+    this.recognition.interimResults = false;
+
+    this.recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      this.userInput = transcript;
+      this.isRecording = false;
+      this.cdr.detectChanges();
+    };
+
+    this.recognition.onerror = () => {
+      this.isRecording = false;
+      this.cdr.detectChanges();
+    };
+
+    this.recognition.onend = () => {
+      this.isRecording = false;
+      this.cdr.detectChanges();
+    };
   }
 
-  this.recognition = new SpeechRecognitionApi();
-  this.recognition.continuous = false;
-  this.recognition.interimResults = false;
+  toggleVoiceInput(): void {
+    if (!this.recognition || this.isRecording) {
+      this.recognition?.stop();
+      this.isRecording = false;
+      return;
+    }
 
-  this.recognition.onresult = (event: any) => {
-    const transcript = event.results[0][0].transcript;
-    this.userInput = transcript;
-    this.isRecording = false;
-    this.cdr.detectChanges();
-  };
+    const langMap: Record<SupportedLanguage, string> = {
+      fr: 'fr-FR',
+      en: 'en-US',
+      ar: 'ar-TN'
+    };
+    this.recognition.lang = langMap[this.currentLanguage];
 
-  this.recognition.onerror = () => {
-    this.isRecording = false;
-    this.cdr.detectChanges();
-  };
-
-  this.recognition.onend = () => {
-    this.isRecording = false;
-    this.cdr.detectChanges();
-  };
-}
-
-toggleVoiceInput(): void {
-  if (!this.recognition || this.isRecording) {
-    this.recognition?.stop();
-    this.isRecording = false;
-    return;
+    this.isRecording = true;
+    this.recognition.start();
   }
-
-  // On indique a l'API dans quelle langue ecouter, selon la langue active du widget
-  const langMap: Record<SupportedLanguage, string> = {
-    fr: 'fr-FR',
-    en: 'en-US',
-    ar: 'ar-TN'
-  };
-  this.recognition.lang = langMap[this.currentLanguage];
-
-  this.isRecording = true;
-  this.recognition.start();
-}
 }

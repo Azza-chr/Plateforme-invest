@@ -38,6 +38,7 @@ public class LlmService {
                     "et recommander a l'utilisateur de verifier ce chiffre aupres d'une source officielle du pays concerne. Ne donne " +
                     "JAMAIS un chiffre etranger avec la meme assurance qu'un chiffre tunisien source.\n\n" +
                     "Regles strictes :\n" +
+                    "- Si l'utilisateur te salue simplement (bonjour, hello, salut, hi, etc.) ou envoie un message de politesse sans question precise, reponds avec une salutation courte et chaleureuse invitant a poser une question sur l'investissement en Tunisie. Ne redirige JAMAIS une simple salutation vers un expert.\n" +
                     "- Si la question concerne un cas juridique ou fiscal tres specifique et personnel (ex: mon contrat de joint-venture est-il valide, quel taux d'imposition pour mon cas precis), reponds UNIQUEMENT avec le mot-cle REDIRECT_EXPERT (rien d'autre).\n" +
                     "- Si la question est totalement hors sujet (ne concerne ni l'investissement, ni la Tunisie, ni la plateforme), reponds UNIQUEMENT avec REDIRECT_EXPERT.\n" +
                     "- Sinon, reponds de maniere claire, concise (maximum 4 phrases), et professionnelle.\n" +

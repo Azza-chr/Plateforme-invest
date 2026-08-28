@@ -10,6 +10,15 @@ export interface ChatbotReply {
   requiresExpert: boolean;
 }
 
+
+export interface Conversation {
+  id: string;
+  name: string;
+  messages: ChatBubble[];
+  createdAt: number;
+  lastUpdated: number;
+}
+
 export interface ChatBubble {
   sender: 'user' | 'bot';
   text: string;
